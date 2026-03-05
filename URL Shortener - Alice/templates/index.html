@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            body{
+                background-color: honeydew;
+            }
+            .box{
+                height: 150px;
+                width: 50%;
+                background-color: forestgreen;
+            }
+            h1{
+                text-align: center;
+            }
+            h2{
+                text-align: center;
+            }
+            form{
+                text-align: center;
+            }
+        </style>
+        <title>Alice - url shortener</title>
+    </head>
+    <body>
+        <h1>Welcome to Alice.</h1>
+        <div class="box">
+            <br>
+            <p style="text-align: center; font-weight: bold;">Enter link that needs to be shortened</p>
+            <form action="/" method="POST">
+            <input type="text" name="link" placeholder="Enter url...">
+            
+            <button type="submit">Send</button>
+
+            </form>
+        </div>
+
+        <br>
+        <br>
+        <br>
+
+        <div class="box" style="float: right;">
+
+        </div>
+        
+        {% if code %}
+        <p> Your code is /{{ code }}</p>
+        {% endif %}
+
+    </body>
+
+</html>

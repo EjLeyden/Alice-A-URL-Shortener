@@ -1,0 +1,66 @@
+from flask import Flask as flask
+from flask import render_template, request, redirect
+import mysql.connector
+import generation
+import datetime
+
+app = flask(__name__)
+
+db = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    passwd="Lun@.t1c",
+    database="url_db")
+
+cursor = db.cursor(buffered=True)
+
+@app.route('/', methods=['GET','POST'])
+
+#main page
+def home():
+    if request.method == 'POST':
+        url = request.form.get("link")
+
+        print(url)
+
+        if not url.startswith("http://") and not url.startswith("https://"):
+            url = "https://" + url
+
+
+        #check if the url is already in the db
+        check_query = "SELECT urlid FROM url_tble WHERE oldLink = %s"
+        cursor.execute(check_query, (url,))
+        result = cursor.fetchone()
+
+        print(url)
+        print(result)
+
+        if result:
+            code = result[0]
+        else:
+            code = generation.generateCode()
+            sql_injector = "INSERT INTO url_tble (urlid, oldLink, expDate) VALUES (%s, %s, DATE_ADD(CURDATE(), INTERVAL 3 MONTH))"
+
+            cursor.execute(sql_injector, (code, url))
+            db.commit()
+
+        return render_template("index.html", code=code)
+
+
+    return render_template("index.html")
+
+#redirects into the correct website
+@app.route("/<code>")
+def goalWeb(code):
+    sqlFinder = "SELECT oldLink FROM url_tble WHERE urlid=%s"
+    cursor.execute(sqlFinder, (code,))
+    result = cursor.fetchone()
+
+    if result:
+        return redirect(result[0])
+    else:
+        return "Code not found"
+    
+
+if __name__ == '__main__':
+    app.run(host="0.0.0.0", port=5000, debug=True)
